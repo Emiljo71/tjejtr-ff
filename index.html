@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Tjejträff</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #C4736A;
+    --rose-light: #F2DDD9;
+    --rose-deep: #8B4F48;
+    --sage: #7A8F7C;
+    --sage-light: #E8EDE8;
+    --cream: #FAF6F1;
+    --ink: #2C2420;
+    --muted: #8C7D78;
+    --white: #FFFFFF;
+    --card: #FFFFFF;
+    --border: rgba(196,115,106,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── LOGIN ── */
+  #loginScreen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: var(--cream);
+  }
+
+  .login-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 360px;
+    border: 1px solid var(--rose-light);
+    text-align: center;
+  }
+
+  .login-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    color: var(--rose);
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .login-sub {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .login-card input[type="password"] {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--rose-light);
+    border-radius: 12px;
+    font-size: 18px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    text-align: center;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .login-card input[type="password"]:focus {
+    border-color: var(--rose);
+  }
+
+  .btn-login {
+    width: 100%;
+    padding: 14px;
+    background: var(--rose);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-login:hover { background: var(--rose-deep); }
+
+  .login-error {
+    color: var(--rose-deep);
+    font-size: 13px;
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* ── MAIN APP ── */
+  #app { display: none; }
+
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--rose);
+    letter-spacing: -0.3px;
+  }
+
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn-icon {
+    width: 38px; height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 17px;
+    transition: all 0.15s;
+  }
+
+  .btn-icon:hover, .btn-icon.active {
+    background: var(--rose-light);
+    color: var(--rose);
+    border-color: var(--rose-light);
+  }
+
+  .btn-add-evening {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--rose);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* ── EVENINGS LIST ── */
+  #mainView { padding: 20px 16px 100px; }
+
+  .section-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    padding-left: 2px;
+  }
+
+  .evening-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+  }
+
+  .evening-card:active { box-shadow: 0 2px 12px rgba(196,115,106,0.15); }
+
+  .evening-cover {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    display: block;
+    background: var(--rose-light);
+  }
+
+  .evening-cover-placeholder {
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(135deg, var(--rose-light) 0%, var(--sage-light) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+  }
+
+  .evening-body { padding: 16px; }
+
+  .evening-date {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--rose);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .evening-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .evening-host {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .evening-meta {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .evening-meta span { display: flex; align-items: center; gap: 4px; }
+
+  /* ── DETAIL VIEW ── */
+  #detailView { display: none; padding-bottom: 100px; }
+
+  .detail-hero {
+    position: relative;
+    width: 100%;
+    height: 240px;
+    background: var(--rose-light);
+    overflow: hidden;
+  }
+
+  .detail-hero img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .detail-hero-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 60px;
+    background: linear-gradient(135deg, var(--rose-light), var(--sage-light));
+  }
+
+  .detail-back {
+    position: absolute;
+    top: 14px; left: 14px;
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    color: var(--ink);
+    backdrop-filter: blur(4px);
+  }
+
+  .detail-edit-btn {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    color: var(--rose);
+    backdrop-filter: blur(4px);
+    display: none;
+  }
+
+  .detail-content { padding: 20px 16px; }
+
+  .detail-date {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--rose);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .detail-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .detail-host { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+
+  /* Editable fields */
+  [contenteditable="true"] {
+    outline: none;
+    border-bottom: 1.5px dashed var(--rose-light);
+    min-height: 1em;
+    padding-bottom: 2px;
+  }
+
+  [contenteditable="true"]:focus {
+    border-bottom-color: var(--rose);
+    background: rgba(196,115,106,0.04);
+    border-radius: 4px;
+    padding: 2px 4px;
+  }
+
+  .detail-text {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--ink);
+    margin-bottom: 20px;
+    min-height: 40px;
+    white-space: pre-wrap;
+  }
+
+  /* Recipes section */
+  .recipes-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 24px 0 12px;
+  }
+
+  .recipe-card {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .recipe-card-img {
+    width: 100%; height: 160px;
+    object-fit: cover;
+    display: block;
+    background: var(--rose-light);
+  }
+
+  .recipe-card-body { padding: 14px; }
+
+  .recipe-category {
+    font-size: 11px;
+    color: var(--rose);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .recipe-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .recipe-ingr-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    margin-top: 10px;
+  }
+
+  .recipe-ingr { font-size: 14px; line-height: 1.8; color: var(--ink); }
+
+  .recipe-instructions {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--ink);
+    margin-top: 10px;
+    white-space: pre-wrap;
+  }
+
+  /* Photo grid */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+    margin-bottom: 16px;
+  }
+
+  .photo-grid img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+
+  /* ── EDIT PANEL ── */
+  .edit-panel {
+    display: none;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 14px 16px;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 100;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .edit-panel.visible { display: flex; }
+
+  .edit-action {
+    flex: 1;
+    min-width: 80px;
+    padding: 11px 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .edit-action:active { background: var(--rose-light); border-color: var(--rose-light); }
+  .edit-action svg { width: 20px; height: 20px; }
+
+  .save-bar {
+    display: none;
+    background: var(--rose);
+    padding: 16px;
+    position: fixed;
+    bottom: 80px; left: 16px; right: 16px;
+    border-radius: 14px;
+    z-index: 101;
+  }
+
+  .save-bar.visible { display: block; }
+
+  .btn-save {
+    width: 100%;
+    padding: 13px;
+    background: white;
+    color: var(--rose);
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+  }
+
+  /* ── MODALS ── */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    align-items: flex-end;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-sheet {
+    background: var(--white);
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    padding: 20px 20px 40px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: var(--rose-light);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--ink);
+    margin-bottom: 18px;
+  }
+
+  .field-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    margin-top: 14px;
+  }
+
+  .field-label:first-of-type { margin-top: 0; }
+
+  .modal-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--rose-light);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    outline: none;
+  }
+
+  .modal-input:focus { border-color: var(--rose); }
+
+  .modal-textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--rose-light);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    outline: none;
+    resize: none;
+    min-height: 100px;
+  }
+
+  .modal-textarea:focus { border-color: var(--rose); }
+
+  .modal-select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--rose-light);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  .img-pick-area {
+    border: 2px dashed var(--rose-light);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 14px;
+  }
+
+  .img-pick-area.has-img {
+    border-color: var(--sage);
+    color: var(--sage);
+  }
+
+  .btn-modal-save {
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    background: var(--rose);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-text { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 6px; color: var(--ink); }
+  .empty-sub { font-size: 14px; }
+
+  /* FAB */
+  .fab {
+    display: none;
+    position: fixed;
+    bottom: 24px; right: 20px;
+    width: 56px; height: 56px;
+    background: var(--rose);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 26px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(196,115,106,0.4);
+    z-index: 90;
+  }
+
+  .fab.visible { display: flex; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s;
+    white-space: nowrap;
+  }
+
+  .toast.show { opacity: 1; }
+
+  /* Edit mode indicator */
+  .edit-mode-badge {
+    display: none;
+    background: var(--rose-light);
+    color: var(--rose-deep);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .edit-mode-badge.visible { display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <span class="login-logo">Tjejträff</span>
+    <div class="login-sub">Receptbok & minnen</div>
+    <input type="password" id="pwInput" placeholder="••••••" autocomplete="current-password">
+    <button class="btn-login" onclick="tryLogin()">Logga in</button>
+    <div class="login-error" id="loginError">Fel lösenord, försök igen</div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">Tjejträff</div>
+    <div class="topbar-actions">
+      <span class="edit-mode-badge" id="editBadge">Redigerar</span>
+      <button class="btn-icon" id="editToggleBtn" title="Redigeringsläge" onclick="toggleEditMode()" style="display:none">
+        ✏️
+      </button>
+      <button class="btn-add-evening" id="addEveningBtn" onclick="openNewEvening()" style="display:none">
+        + Ny kväll
+      </button>
+    </div>
+  </div>
+
+  <!-- Main: list of evenings -->
+  <div id="mainView"></div>
+
+  <!-- Detail: single evening -->
+  <div id="detailView"></div>
+
+  <!-- FAB (add recipe, in edit mode on detail) -->
+  <button class="fab" id="fab" onclick="openAddRecipe()">+</button>
+
+  <!-- Edit toolbar (bottom) -->
+  <div class="edit-panel" id="editPanel">
+    <button class="edit-action" onclick="openPhotoPicker()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      Lägg till bild
+    </button>
+    <button class="edit-action" onclick="openAddRecipe()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+      Nytt recept
+    </button>
+    <button class="edit-action" onclick="saveCurrent()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Spara
+    </button>
+  </div>
+
+</div>
+
+<!-- ══ MODAL: Ny kväll ══ -->
+<div class="modal-backdrop" id="eveningModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Ny middagskväll</div>
+
+    <div class="field-label">Titel</div>
+    <input class="modal-input" type="text" id="em-title" placeholder="t.ex. Augustimiddag hos Anna">
+
+    <div class="field-label">Datum</div>
+    <input class="modal-input" type="date" id="em-date">
+
+    <div class="field-label">Värd</div>
+    <input class="modal-input" type="text" id="em-host" placeholder="Vem lagade maten?">
+
+    <div class="field-label">Omslagsbild</div>
+    <div class="img-pick-area" id="em-imgArea" onclick="document.getElementById('em-img').click()">
+      📷 Välj omslagsbild
+      <input type="file" id="em-img" accept="image/*" style="display:none" onchange="pickEveningImg(this)">
+    </div>
+
+    <button class="btn-modal-save" onclick="saveNewEvening()">Skapa kväll</button>
+    <button onclick="closeModal('eveningModal')" style="width:100%;margin-top:10px;padding:12px;background:none;border:none;color:var(--muted);font-size:15px;font-family:'DM Sans',sans-serif;cursor:pointer;">Avbryt</button>
+  </div>
+</div>
+
+<!-- ══ MODAL: Nytt recept ══ -->
+<div class="modal-backdrop" id="recipeModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Lägg till recept</div>
+
+    <div class="field-label">Receptets namn</div>
+    <input class="modal-input" type="text" id="rm-name" placeholder="t.ex. Jordgubbstårta">
+
+    <div class="field-label">Kategori</div>
+    <select class="modal-select" id="rm-category">
+      <option>Förrätt</option>
+      <option>Varmrätt</option>
+      <option>Dessert</option>
+      <option>Tilltugg</option>
+      <option>Dryck</option>
+      <option>Bröd</option>
+    </select>
+
+    <div class="field-label">Bild på rätten</div>
+    <div class="img-pick-area" id="rm-imgArea" onclick="document.getElementById('rm-img').click()">
+      📷 Välj bild
+      <input type="file" id="rm-img" accept="image/*" style="display:none" onchange="pickRecipeImg(this)">
+    </div>
+
+    <div class="field-label">Ingredienser (en per rad)</div>
+    <textarea class="modal-textarea" id="rm-ingr" placeholder="200 g smör&#10;3 ägg&#10;1 dl socker"></textarea>
+
+    <div class="field-label">Tilllagning</div>
+    <textarea class="modal-textarea" id="rm-instr" placeholder="Beskriv hur rätten tillagas..."></textarea>
+
+    <button class="btn-modal-save" onclick="saveNewRecipe()">Spara recept</button>
+    <button onclick="closeModal('recipeModal')" style="width:100%;margin-top:10px;padding:12px;background:none;border:none;color:var(--muted);font-size:15px;font-family:'DM Sans',sans-serif;cursor:pointer;">Avbryt</button>
+  </div>
+</div>
+
+<!-- ══ MODAL: Lägg till bild ══ -->
+<div class="modal-backdrop" id="photoModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Lägg till bilder</div>
+    <div class="img-pick-area" id="ph-area" onclick="document.getElementById('ph-input').click()">
+      📷 Välj en eller flera bilder
+      <input type="file" id="ph-input" accept="image/*" multiple style="display:none" onchange="addPhotos(this)">
+    </div>
+    <button onclick="closeModal('photoModal')" style="width:100%;margin-top:14px;padding:12px;background:none;border:none;color:var(--muted);font-size:15px;font-family:'DM Sans',sans-serif;cursor:pointer;">Stäng</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ CONFIG ══
+// Byt lösenord här — du kan ha ett för läsare och ett för redigerare
+const PASSWORDS = {
+  'tjej2024': 'viewer',   // ser men kan inte redigera
+  'admin2024': 'editor'   // kan redigera allt
+};
+
+// ══ STATE ══
+let state = {
+  role: null,
+  editMode: false,
+  currentEvening: null,
+  evenings: [],
+  newEveningImg: null,
+  newRecipeImg: null
+};
+
+// ══ STORAGE ══
+function save() {
+  try {
+    const toSave = state.evenings.map(e => ({...e}));
+    localStorage.setItem('tjejtrff_data', JSON.stringify(toSave));
+  } catch(e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem('tjejtrff_data');
+    if (raw) state.evenings = JSON.parse(raw);
+  } catch(e) { state.evenings = []; }
+}
+
+// ══ LOGIN ══
+function tryLogin() {
+  const pw = document.getElementById('pwInput').value.trim();
+  const role = PASSWORDS[pw];
+  if (role) {
+    state.role = role;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    load();
+    initApp();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+    document.getElementById('pwInput').value = '';
+  }
+}
+
+document.getElementById('pwInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') tryLogin();
+});
+
+// ══ INIT ══
+function initApp() {
+  if (state.role === 'editor') {
+    document.getElementById('editToggleBtn').style.display = 'flex';
+    document.getElementById('addEveningBtn').style.display = 'flex';
+  }
+  renderMain();
+}
+
+// ══ EDIT MODE ══
+function toggleEditMode() {
+  state.editMode = !state.editMode;
+  const badge = document.getElementById('editBadge');
+  const btn = document.getElementById('editToggleBtn');
+  badge.classList.toggle('visible', state.editMode);
+  btn.classList.toggle('active', state.editMode);
+
+  if (state.currentEvening !== null) {
+    renderDetail(state.currentEvening, false);
+  }
+  toast(state.editMode ? 'Redigeringsläge aktiverat' : 'Redigeringsläge avaktiverat');
+}
+
+// ══ MAIN VIEW ══
+function renderMain() {
+  state.currentEvening = null;
+  document.getElementById('mainView').style.display = 'block';
+  document.getElementById('detailView').style.display = 'none';
+  document.getElementById('editPanel').classList.remove('visible');
+  document.getElementById('fab').classList.remove('visible');
+  document.getElementById('topbarTitle').textContent = 'Tjejträff';
+  document.getElementById('addEveningBtn').style.display = state.role === 'editor' ? 'flex' : 'none';
+
+  const view = document.getElementById('mainView');
+
+  if (!state.evenings.length) {
+    view.innerHTML = `<div class="empty">
+      <div class="empty-icon">🌸</div>
+      <div class="empty-text">Inga kvällar ännu</div>
+      <div class="empty-sub">Lägg till er första middagskväll</div>
+    </div>`;
+    return;
+  }
+
+  let html = '<div style="padding:20px 16px 100px;">';
+  html += '<div class="section-heading">Middagskvällar</div>';
+
+  state.evenings.forEach((ev, i) => {
+    const recipeCount = (ev.recipes || []).length;
+    const photoCount = (ev.photos || []).length;
+    const dateStr = ev.date ? new Date(ev.date + 'T12:00:00').toLocaleDateString('sv-SE', {day:'numeric',month:'long',year:'numeric'}) : '';
+
+    html += `<div class="evening-card" onclick="openEvening(${i})">`;
+    if (ev.coverImg) {
+      html += `<img class="evening-cover" src="${ev.coverImg}" alt="${ev.title}">`;
+    } else {
+      html += `<div class="evening-cover-placeholder">🌹</div>`;
+    }
+    html += `<div class="evening-body">
+      <div class="evening-date">${dateStr}</div>
+      <div class="evening-title">${ev.title || 'Namnlös kväll'}</div>
+      <div class="evening-host">Värd: ${ev.host || '–'}</div>
+      <div class="evening-meta">
+        <span>🍽 ${recipeCount} recept</span>
+        <span>📷 ${photoCount} bilder</span>
+      </div>
+    </div></div>`;
+  });
+
+  html += '</div>';
+  view.innerHTML = html;
+}
+
+// ══ DETAIL VIEW ══
+function openEvening(idx) {
+  state.currentEvening = idx;
+  renderDetail(idx, true);
+}
+
+function renderDetail(idx, scroll) {
+  const ev = state.evenings[idx];
+  const isEdit = state.editMode && state.role === 'editor';
+
+  document.getElementById('mainView').style.display = 'none';
+  document.getElementById('detailView').style.display = 'block';
+  document.getElementById('addEveningBtn').style.display = 'none';
+
+  if (isEdit) {
+    document.getElementById('editPanel').classList.add('visible');
+  } else {
+    document.getElementById('editPanel').classList.remove('visible');
+    document.getElementById('fab').classList.remove('visible');
+  }
+
+  const dateStr = ev.date ? new Date(ev.date + 'T12:00:00').toLocaleDateString('sv-SE', {day:'numeric',month:'long',year:'numeric'}) : '';
+
+  let html = `<div class="detail-hero">`;
+  if (ev.coverImg) {
+    html += `<img src="${ev.coverImg}" alt="${ev.title}" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+  } else {
+    html += `<div class="detail-hero-placeholder">🌹</div>`;
+  }
+  html += `<button class="detail-back" onclick="goBack()">←</button>`;
+  if (isEdit) {
+    html += `<button class="detail-edit-btn" style="display:block" onclick="document.getElementById('em-img').click()">Byt bild</button>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="detail-content">
+    <div class="detail-date">${dateStr}</div>
+    <div class="detail-title" id="d-title" ${isEdit ? 'contenteditable="true"' : ''}>${ev.title || ''}</div>
+    <div class="detail-host" id="d-host" ${isEdit ? 'contenteditable="true"' : ''}>Värd: ${ev.host || ''}</div>`;
+
+  if (ev.description || isEdit) {
+    html += `<div class="detail-text" id="d-desc" ${isEdit ? 'contenteditable="true" data-placeholder="Beskriv kvällen..."' : ''}>${ev.description || (isEdit ? '' : '')}</div>`;
+  }
+
+  // Photos
+  const photos = ev.photos || [];
+  if (photos.length) {
+    html += `<div class="recipes-label">Bilder från kvällen</div><div class="photo-grid">`;
+    photos.forEach(src => { html += `<img src="${src}" loading="lazy" alt="Bild">` });
+    html += `</div>`;
+  }
+
+  // Recipes
+  const recipes = ev.recipes || [];
+  if (recipes.length) {
+    html += `<div class="recipes-label">Recept från kvällen</div>`;
+    recipes.forEach((r, ri) => {
+      html += `<div class="recipe-card">`;
+      if (r.img) html += `<img class="recipe-card-img" src="${r.img}" alt="${r.name}">`;
+      html += `<div class="recipe-card-body">
+        <div class="recipe-category">${r.category}</div>
+        <div class="recipe-name">${r.name}</div>`;
+      if (r.ingredients) {
+        html += `<div class="recipe-ingr-label">Ingredienser</div>
+          <div class="recipe-ingr">${r.ingredients.split('\n').filter(Boolean).join('<br>')}</div>`;
+      }
+      if (r.instructions) {
+        html += `<div class="recipe-ingr-label" style="margin-top:12px">Tillagning</div>
+          <div class="recipe-instructions">${r.instructions}</div>`;
+      }
+      html += `</div></div>`;
+    });
+  }
+
+  if (!photos.length && !recipes.length && !isEdit) {
+    html += `<div class="empty" style="padding:30px 0">
+      <div class="empty-sub">Inga recept eller bilder ännu</div>
+    </div>`;
+  }
+
+  html += '</div>';
+
+  const dv = document.getElementById('detailView');
+  dv.innerHTML = html;
+  if (scroll) window.scrollTo(0, 0);
+
+  // Cover img change in edit mode
+  const hiddenCoverInput = document.createElement('input');
+  hiddenCoverInput.type = 'file';
+  hiddenCoverInput.accept = 'image/*';
+  hiddenCoverInput.id = 'em-img';
+  hiddenCoverInput.style.display = 'none';
+  hiddenCoverInput.onchange = function() {
+    if (!this.files[0]) return;
+    const r = new FileReader();
+    r.onload = e => {
+      state.evenings[idx].coverImg = e.target.result;
+      save();
+      renderDetail(idx, false);
+      toast('Omslagsbild uppdaterad');
+    };
+    r.readAsDataURL(this.files[0]);
+  };
+  dv.appendChild(hiddenCoverInput);
+}
+
+function goBack() {
+  renderMain();
+}
+
+// ══ SAVE EDITABLE CONTENT ══
+function saveCurrent() {
+  const idx = state.currentEvening;
+  if (idx === null) return;
+
+  const titleEl = document.getElementById('d-title');
+  const hostEl = document.getElementById('d-host');
+  const descEl = document.getElementById('d-desc');
+
+  if (titleEl) state.evenings[idx].title = titleEl.innerText.trim();
+  if (hostEl) {
+    let h = hostEl.innerText.trim();
+    h = h.replace(/^Värd:\s*/i, '');
+    state.evenings[idx].host = h;
+  }
+  if (descEl) state.evenings[idx].description = descEl.innerText.trim();
+
+  save();
+  toast('Sparad! ✓');
+}
+
+// ══ NEW EVENING ══
+function openNewEvening() {
+  state.newEveningImg = null;
+  document.getElementById('em-title').value = '';
+  document.getElementById('em-host').value = '';
+  document.getElementById('em-date').value = '';
+  document.getElementById('em-imgArea').innerHTML = '📷 Välj omslagsbild<input type="file" id="em-img" accept="image/*" style="display:none" onchange="pickEveningImg(this)">';
+  openModal('eveningModal');
+}
+
+function pickEveningImg(input) {
+  if (!input.files[0]) return;
+  const r = new FileReader();
+  r.onload = e => {
+    state.newEveningImg = e.target.result;
+    document.getElementById('em-imgArea').innerHTML = '✅ ' + input.files[0].name + '<input type="file" id="em-img" accept="image/*" style="display:none" onchange="pickEveningImg(this)">';
+    document.getElementById('em-imgArea').classList.add('has-img');
+  };
+  r.readAsDataURL(input.files[0]);
+}
+
+function saveNewEvening() {
+  const title = document.getElementById('em-title').value.trim();
+  const host = document.getElementById('em-host').value.trim();
+  const date = document.getElementById('em-date').value;
+  if (!title) { alert('Ange en titel för kvällen'); return; }
+
+  state.evenings.unshift({
+    title, host, date,
+    coverImg: state.newEveningImg,
+    description: '',
+    recipes: [],
+    photos: []
+  });
+  save();
+  closeModal('eveningModal');
+  renderMain();
+  toast('Ny kväll skapad!');
+}
+
+// ══ ADD RECIPE ══
+function openAddRecipe() {
+  state.newRecipeImg = null;
+  document.getElementById('rm-name').value = '';
+  document.getElementById('rm-ingr').value = '';
+  document.getElementById('rm-instr').value = '';
+  document.getElementById('rm-imgArea').innerHTML = '📷 Välj bild<input type="file" id="rm-img" accept="image/*" style="display:none" onchange="pickRecipeImg(this)">';
+  document.getElementById('rm-imgArea').classList.remove('has-img');
+  openModal('recipeModal');
+}
+
+function pickRecipeImg(input) {
+  if (!input.files[0]) return;
+  const r = new FileReader();
+  r.onload = e => {
+    state.newRecipeImg = e.target.result;
+    document.getElementById('rm-imgArea').innerHTML = '✅ ' + input.files[0].name + '<input type="file" id="rm-img" accept="image/*" style="display:none" onchange="pickRecipeImg(this)">';
+    document.getElementById('rm-imgArea').classList.add('has-img');
+  };
+  r.readAsDataURL(input.files[0]);
+}
+
+function saveNewRecipe() {
+  const idx = state.currentEvening;
+  if (idx === null) return;
+  const name = document.getElementById('rm-name').value.trim();
+  if (!name) { alert('Ange ett receptnamn'); return; }
+
+  if (!state.evenings[idx].recipes) state.evenings[idx].recipes = [];
+  state.evenings[idx].recipes.push({
+    name,
+    category: document.getElementById('rm-category').value,
+    img: state.newRecipeImg,
+    ingredients: document.getElementById('rm-ingr').value.trim(),
+    instructions: document.getElementById('rm-instr').value.trim()
+  });
+  save();
+  closeModal('recipeModal');
+  renderDetail(idx, false);
+  toast('Recept tillagt!');
+}
+
+// ══ ADD PHOTOS ══
+function openPhotoPicker() {
+  openModal('photoModal');
+}
+
+function addPhotos(input) {
+  const idx = state.currentEvening;
+  if (idx === null) { closeModal('photoModal'); return; }
+  if (!state.evenings[idx].photos) state.evenings[idx].photos = [];
+  const files = Array.from(input.files);
+  let done = 0;
+  files.forEach(file => {
+    const r = new FileReader();
+    r.onload = e => {
+      state.evenings[idx].photos.push(e.target.result);
+      done++;
+      if (done === files.length) {
+        save();
+        closeModal('photoModal');
+        renderDetail(idx, false);
+        toast(`${files.length} bild${files.length > 1 ? 'er' : ''} tillagd${files.length > 1 ? 'a' : ''}!`);
+      }
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+// ══ MODAL HELPERS ══
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(bd => {
+  bd.addEventListener('click', e => {
+    if (e.target === bd) bd.classList.remove('open');
+  });
+});
+
+// ══ TOAST ══
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
